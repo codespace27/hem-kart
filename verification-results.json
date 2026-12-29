@@ -1,6 +1,6 @@
 ﻿{
-  "passed": 53,
-  "total": 53,
+  "passed": 55,
+  "total": 55,
   "results": [
     {
       "name": "Exactly 100 unique products",
@@ -103,7 +103,15 @@
       "pass": true
     },
     {
-      "name": "Add to bag navigates to its own page",
+      "name": "Add to cart stays on current page",
+      "pass": true
+    },
+    {
+      "name": "Adding from details keeps product open",
+      "pass": true
+    },
+    {
+      "name": "Cart icon opens the shopping bag page",
       "pass": true
     },
     {

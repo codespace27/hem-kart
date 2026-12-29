@@ -39,9 +39,9 @@ click('[data-detail="90"]');const gallery=w.HemKartStore.byId.get(90),viewer=d.q
 viewer.querySelector('.real-view-controls button:last-child').click();check('Next view displays the second actual photo',viewer.querySelector('.real-product-image').getAttribute('src')===gallery.photos[1]);viewer.querySelector('.real-product-image').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));check('Keyboard returns to first original photo',viewer.querySelector('.real-product-image').getAttribute('src')===gallery.photos[0]);check('Photos are not flipped or artificially rotated',!viewer.querySelector('.real-product-image').style.transform);d.querySelector('#product-dialog').close();
 click('[data-detail="101"]');
 const p=w.HemKartStore.byId.get(101),unit=p.price;
-await navigation(()=>click('#product-detail [data-add]'));bind();
-check('Add to bag navigates to its own page',w.location.pathname.endsWith('/bag.html'));
-check('Added headphone is present in bag',!!d.querySelector('[data-line="101"]')&&d.querySelector('#added-message').textContent.includes('Apple AirPods Max Silver'));
+const catalogUrl=w.location.href;click('#product-detail [data-add]');check('Add to cart stays on current page',w.location.href===catalogUrl&&d.querySelector('#cart-count').textContent==='1');check('Adding from details keeps product open',d.querySelector('#product-dialog').open);d.querySelector('#product-dialog').close();await navigation(()=>click('#cart-toggle'));bind();
+check('Cart icon opens the shopping bag page',w.location.pathname.endsWith('/bag.html'));
+check('Added headphone is present in bag',!!d.querySelector('[data-line="101"]')&&d.querySelector('[data-line="101"]').textContent.includes('Apple AirPods Max Silver'));
 check('Bag items open original photos',!!d.querySelector('.bag-photo [data-open-product]'));
 click('.bag-photo [data-open-product]');check('Bag photo viewer shows the actual item',d.querySelector('#universal-product-dialog .real-product-image').getAttribute('src')===p.photos[0]);check('No sample model appears from bag',!d.querySelector('#universal-product-dialog canvas'));click('[data-universal-close]');
 check('Recommendations open original photos',d.querySelectorAll('#recommendations [data-open-product]').length===4);

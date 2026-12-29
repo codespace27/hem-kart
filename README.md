@@ -2,7 +2,7 @@
 
 A responsive storefront with exactly 100 demo products and an automatic 25% discount. Open index.html directly or use the localhost preview at http://localhost:3000. All product data and imagery are saved locally; optional Google Fonts have system fallbacks.
 
-Search, filters, sorting, favourites, a persistent shopping bag, quantity controls, recommendations, and validated demo checkout are included. Add to bag opens bag.html. No real payments, orders, or email delivery are connected.
+Search, filters, sorting, favourites, a persistent shopping bag, quantity controls, recommendations, and validated demo checkout are included. Add to cart increases the cart count without leaving the current page. The cart icon opens bag.html. No real payments, orders, or email delivery are connected.
 
 Product photography
 
@@ -21,3 +21,9 @@ Product data and images: https://dummyjson.com/products. Product brands belong t
 Marketplace design
 
 The storefront uses an orange marketplace layout with a sticky search header, illustrated department shortcuts, promotional banners, an electronics deal shelf, compact product listings, and a matching cart page. Header search works live; Enter jumps to matching products. Department shortcuts clear previous searches, and search from the cart opens matching results on the storefront. Hem kart branding, the 100-product catalog, original imagery, automatic 25% discount, and demo checkout are retained.
+
+Mobile menu dismissal
+
+Filters close on mobile page or nested scrolling, outside taps or clicks, keyboard focus leaving the panel, and Escape. Using controls inside the panel keeps it open, and selected filters survive dismissal. Native sort focus is also cleared on mobile scrolling. Desktop filters remain available during scrolling.
+
+Run menu-verify.html in a real-time browser for the menu and in-place cart regression checks. Use its Download test report button to export the browser-generated results. menu-verification-results.json contains the real-time browser run; menu-headless-verification-results.json retains the earlier headless run separately, including its two scroll-timing failures. The broader shopping suite is in verify.html.

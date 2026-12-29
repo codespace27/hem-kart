@@ -1,0 +1,86 @@
+{
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "name": "Filter menu opens",
+      "pass": true
+    },
+    {
+      "name": "Inside filter interaction does not close menu",
+      "pass": true
+    },
+    {
+      "name": "Outside touch dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Outside click dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Escape closes menu and restores opener focus",
+      "pass": true
+    },
+    {
+      "name": "Actual mobile page scroll dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Nested horizontal scroll dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Focus outside dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Mobile scroll dismisses native sort focus",
+      "pass": true
+    },
+    {
+      "name": "Menu can reopen and close with its toggle",
+      "pass": true
+    },
+    {
+      "name": "Selected price filter survives dismissals",
+      "pass": true
+    },
+    {
+      "name": "Desktop panel remains open during scrolling",
+      "pass": true
+    },
+    {
+      "name": "Desktop outside click still dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Mobile layout has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Add to cart does not navigate",
+      "pass": true
+    },
+    {
+      "name": "Add to cart increments header count",
+      "pass": true
+    },
+    {
+      "name": "Repeated adds increment the count without navigation",
+      "pass": true
+    },
+    {
+      "name": "Add from product details stays in the open product",
+      "pass": true
+    },
+    {
+      "name": "Cart changes persist locally",
+      "pass": true
+    },
+    {
+      "name": "Only tapping cart icon opens the cart page",
+      "pass": true
+    }
+  ]
+}

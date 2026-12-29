@@ -1,0 +1,62 @@
+﻿{
+  "passed": 12,
+  "total": 14,
+  "results": [
+    {
+      "name": "Filter menu opens",
+      "pass": true
+    },
+    {
+      "name": "Inside filter interaction does not close menu",
+      "pass": true
+    },
+    {
+      "name": "Outside touch dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Outside click dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Escape closes menu and restores opener focus",
+      "pass": true
+    },
+    {
+      "name": "Actual mobile page scroll dismisses menu",
+      "pass": false
+    },
+    {
+      "name": "Nested horizontal scroll dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Focus outside dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Mobile scroll dismisses native sort focus",
+      "pass": false
+    },
+    {
+      "name": "Menu can reopen and close with its toggle",
+      "pass": true
+    },
+    {
+      "name": "Selected price filter survives dismissals",
+      "pass": true
+    },
+    {
+      "name": "Desktop panel remains open during scrolling",
+      "pass": true
+    },
+    {
+      "name": "Desktop outside click still dismisses menu",
+      "pass": true
+    },
+    {
+      "name": "Mobile layout has no horizontal overflow",
+      "pass": true
+    }
+  ]
+}

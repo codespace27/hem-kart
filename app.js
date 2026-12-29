@@ -30,7 +30,7 @@
   function savings() { return originalSubtotal() - subtotal(); }
   function shipping() { return subtotal() >= 2999 || !count() ? 0 : 99; }
   function persistCart() { save('hemkart-cart', cart); renderCart(); }
-  function add(id) { if (!byId.has(id)) return; if ((cart[id] || 0) >= 99) { toast('You can add up to 99 of each find.'); return; } cart[id] = (cart[id] || 0) + 1; persistCart(); try { sessionStorage.setItem('hemkart-shop-state',JSON.stringify(state)); } catch {} window.location.assign(`bag.html?added=${id}`); }
+  function add(id) { if (!byId.has(id)) return; if ((cart[id] || 0) >= 99) { toast('You can add up to 99 of each find.'); return; } cart[id] = (cart[id] || 0) + 1; persistCart(); toast('Added to your cart.'); }
   function toggleSaved(id) {
     if (!byId.has(id)) return;
     if (saved.has(id)) saved.delete(id); else saved.add(id);
@@ -107,10 +107,40 @@
   $('#sort').addEventListener('change', e => { state.sort = e.target.value; state.limit = 12; renderProducts(); });
   $('#price-filter').addEventListener('change', e => { state.max = e.target.value; state.limit = 12; renderProducts(); });
   $('#saved-filter').addEventListener('change', e => { state.favourites = e.target.checked; state.limit = 12; renderProducts(); });
-  $('#filter-toggle').addEventListener('click', () => { const panel = $('#filter-panel'); panel.hidden = !panel.hidden; $('#filter-toggle').setAttribute('aria-expanded', String(!panel.hidden)); });
+  const filterToggle = $('#filter-toggle');
+  const filterPanel = $('#filter-panel');
+  function setFiltersOpen(open) {
+    filterPanel.hidden = !open;
+    filterToggle.setAttribute('aria-expanded', String(open));
+  }
+  function closeFiltersOutside(event) {
+    if (!filterPanel.hidden && !filterPanel.contains(event.target) && !filterToggle.contains(event.target)) {
+      setFiltersOpen(false);
+    }
+    const active = document.activeElement;
+    if (active?.tagName === 'SELECT' && !active.contains(event.target)) active.blur();
+  }
+  filterToggle.addEventListener('click', () => setFiltersOpen(filterPanel.hidden));
+  document.addEventListener('pointerdown', closeFiltersOutside);
+  document.addEventListener('click', closeFiltersOutside);
+  document.addEventListener('focusin', closeFiltersOutside);
+  function closeMobileMenusOnScroll() {
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      setFiltersOpen(false);
+      if (document.activeElement?.tagName === 'SELECT') document.activeElement.blur();
+    }
+  }
+  document.addEventListener('scroll', closeMobileMenusOnScroll, { capture: true, passive: true });
+  window.addEventListener('scroll', closeMobileMenusOnScroll, { passive: true });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !filterPanel.hidden) {
+      setFiltersOpen(false);
+      filterToggle.focus({ preventScroll: true });
+    }
+  });
   $('#reset-filters').addEventListener('click', reset); $('#empty-reset').addEventListener('click', reset);
   $('#load-more').addEventListener('click', () => { const n = Math.min(state.limit, filteredProducts().length); state.limit += 12; renderProducts(); const firstNew = $('#product-grid').children[n]?.querySelector('button'); firstNew?.focus({preventScroll:true}); });
-  $('#cart-toggle').addEventListener('click', () => { window.location.assign('bag.html'); });
+  $('#cart-toggle').addEventListener('click', () => { try { sessionStorage.setItem('hemkart-shop-state',JSON.stringify(state)); } catch {} window.location.assign('bag.html'); });
   $('#saved-toggle').addEventListener('click', () => { state.favourites = !state.favourites; state.limit = 12; renderProducts(); $('#shop').scrollIntoView({behavior:'smooth'}); });
   $('#search-toggle').addEventListener('click', () => { $('#shop').scrollIntoView({behavior:'smooth'}); $('#search').focus({preventScroll:true}); });
   $('#newsletter-form').addEventListener('submit', e => { e.preventDefault(); save('hemkart-newsletter', $('#newsletter-email').value); $('#newsletter-note').textContent = 'Saved on this device. Email delivery isn’t connected yet.'; $('#newsletter-email').value = ''; toast('Your interest is saved. Thank you!'); });
