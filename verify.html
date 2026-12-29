@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hem kart browser checks</title></head><body><pre id="report">Running checks…</pre><iframe id="site" style="width:1280px;height:900px;border:0" title="Storefront under test"></iframe><script>
+(async()=>{
+const f=document.querySelector('iframe'),results=[];
+const check=(name,value)=>results.push({name,pass:!!value});
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const load=url=>new Promise((resolve,reject)=>{f.onload=()=>resolve();f.onerror=reject;f.src=url;});
+const navigation=action=>new Promise(resolve=>{f.onload=()=>resolve();action();});
+let d,w;const bind=()=>{d=f.contentDocument;w=f.contentWindow;};
+const click=s=>d.querySelector(s).click();
+const input=(s,value,event='input')=>{const e=d.querySelector(s);e.value=value;e.dispatchEvent(new Event(event,{bubbles:true}));};
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
+const oldCart=localStorage.getItem('hemkart-cart'),oldSaved=localStorage.getItem('hemkart-saved'),oldShop=sessionStorage.getItem('hemkart-shop-state');
+try{
+localStorage.removeItem('hemkart-cart');localStorage.removeItem('hemkart-saved');sessionStorage.removeItem('hemkart-shop-state');
+await load('index.html');bind();
+check('Exactly 100 unique products',w.PRODUCTS.length===100&&new Set(w.PRODUCTS.map(p=>p.id)).size===100);
+check('Sale is applied to all 100 products',w.HemKartStore.products.every(p=>p.price===p.originalPrice*.75));
+check('12 initial product cards',d.querySelectorAll('.product-card').length===12);
+check('Electronics deal shelf has five products',d.querySelectorAll('.deal-card').length===5);
+check('All featured deals show current discounted prices',Array.from(d.querySelectorAll('.deal-card')).every(b=>b.querySelector('b').textContent===money(w.HemKartStore.byId.get(Number(b.dataset.detail)).price)));
+check('Search is available in the blue header',!!d.querySelector('.market-header #search'));
+click('[data-shortcut-search]');check('Mobile shortcut searches the product catalog',d.querySelectorAll('#product-grid .product-card').length>0&&d.querySelector('#search').value==='iphone');
+click('.category-shortcuts [data-category="Beauty"]');check('Department shortcut clears previous search',d.querySelector('#search').value===''&&d.querySelector('#results-count').textContent.startsWith('13 '));
+click('#reset-filters');
+input('#search','AirPods');d.querySelector('#header-search').requestSubmit();check('Header search works without leaving the page',d.querySelectorAll('#product-grid .product-card').length===2&&w.location.pathname.endsWith('/index.html'));click('#reset-filters');
+click('#load-more');check('Load more shows 24',d.querySelectorAll('.product-card').length===24);
+click('[data-category="Fashion"]');check('Category filters correctly',d.querySelector('#results-count').textContent.startsWith('25 '));
+input('#search','no-such-find');check('Empty search feedback',!d.querySelector('#empty-state').hidden);click('#empty-reset');
+input('#price-filter','2000','change');check('Price filter uses discounted prices',Array.from(d.querySelectorAll('.product-card [data-add]')).every(e=>w.HemKartStore.byId.get(Number(e.dataset.add)).price<2000));click('#reset-filters');
+click('[data-save]');click('#saved-toggle');check('Favourites work',d.querySelectorAll('.product-card').length===1);click('#saved-toggle');
+check('No illustrative models are rendered',d.querySelectorAll('canvas,[data-product-viewer],[data-headphone-viewer]').length===0);
+check('Hero shows actual headphones photo',d.querySelector('#hero-image').naturalWidth>0&&w.getComputedStyle(d.querySelector('#hero-image')).visibility==='visible');
+check('All 100 items have original photo assets',w.HemKartStore.products.every(p=>p.photos.length>0));
+check('All 241 original photos are available',(await Promise.all(w.HemKartStore.products.flatMap(p=>p.photos).map(src=>fetch(src,{method:'HEAD'}).then(r=>r.ok)))).every(Boolean));
+check('No incomplete photo set is advertised as 360',!Array.from(d.querySelectorAll('.product-photo-count')).some(e=>e.textContent.includes('360')));
+click('[data-detail="101"]');check('Headphone detail shows actual photograph',d.querySelector('#product-detail .real-product-image').getAttribute('src')===w.HemKartStore.byId.get(101).photos[0]);
+check('Single-photo item does not fake rotation',!d.querySelector('#product-detail .real-view-controls')&&d.querySelector('.real-view-note').textContent.includes('isn’t available'));d.querySelector('#product-dialog').close();
+click('[data-detail="90"]');const gallery=w.HemKartStore.byId.get(90),viewer=d.querySelector('#product-detail .real-product-viewer');check('Available original photo views have thumbnails',viewer.querySelectorAll('.real-view-thumbnails button').length===gallery.photos.length);
+viewer.querySelector('.real-view-controls button:last-child').click();check('Next view displays the second actual photo',viewer.querySelector('.real-product-image').getAttribute('src')===gallery.photos[1]);viewer.querySelector('.real-product-image').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));check('Keyboard returns to first original photo',viewer.querySelector('.real-product-image').getAttribute('src')===gallery.photos[0]);check('Photos are not flipped or artificially rotated',!viewer.querySelector('.real-product-image').style.transform);d.querySelector('#product-dialog').close();
+click('[data-detail="101"]');
+const p=w.HemKartStore.byId.get(101),unit=p.price;
+await navigation(()=>click('#product-detail [data-add]'));bind();
+check('Add to bag navigates to its own page',w.location.pathname.endsWith('/bag.html'));
+check('Added headphone is present in bag',!!d.querySelector('[data-line="101"]')&&d.querySelector('#added-message').textContent.includes('Apple AirPods Max Silver'));
+check('Bag items open original photos',!!d.querySelector('.bag-photo [data-open-product]'));
+click('.bag-photo [data-open-product]');check('Bag photo viewer shows the actual item',d.querySelector('#universal-product-dialog .real-product-image').getAttribute('src')===p.photos[0]);check('No sample model appears from bag',!d.querySelector('#universal-product-dialog canvas'));click('[data-universal-close]');
+check('Recommendations open original photos',d.querySelectorAll('#recommendations [data-open-product]').length===4);
+check('Shopping illustration loads',d.querySelector('.bag-art img').complete&&d.querySelector('.bag-art img').naturalWidth>0);
+check('Continue shopping link is available',!!d.querySelector('a[href="index.html#shop"]'));
+check('Cart preserves 25 percent savings',d.querySelector('.discount-row').textContent.includes(money(p.originalPrice-unit)));
+click('[data-delta="1"]');check('Quantity increases and total is correct',d.querySelector('#bag-item-count').textContent==='(2)'&&d.querySelector('#bag-totals .total strong:last-child').textContent===money(unit*2));
+click('[data-delta="-1"]');check('Quantity decreases',d.querySelector('#bag-item-count').textContent==='(1)');
+check('Recommendations show four available products',d.querySelectorAll('#recommendations .product-card').length===4);
+const recommendedId=d.querySelector('#recommendations [data-add]').dataset.add;click('#recommendations [data-add]');check('Recommendation adds to bag without leaving page',!!d.querySelector(`[data-line="${recommendedId}"]`)&&d.querySelector('#bag-item-count').textContent==='(2)');click(`[data-remove="${recommendedId}"]`);
+click('#bag-checkout');check('Checkout requires delivery fields',d.querySelector('#checkout-dialog').open&&!d.querySelector('#bag-checkout-form').checkValidity());
+check('Checkout total preserves discount',d.querySelector('#checkout-content .summary-row strong').textContent===money(unit));d.querySelector('#checkout-dialog').close();
+await navigation(()=>click('.back-shop'));bind();check('Continue shopping returns to catalog',w.location.pathname.endsWith('/index.html')&&d.querySelectorAll('.product-card').length===12);check('Cart badge survives navigation',d.querySelector('#cart-count').textContent==='1');
+await navigation(()=>click('#cart-toggle'));bind();check('Header bag opens shopping bag page',w.location.pathname.endsWith('/bag.html'));
+check('Desktop bag has no horizontal overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth);f.style.width='390px';await delay(150);check('Mobile bag has no horizontal overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth);
+click('#bag-checkout');input('[name="name"]','Demo Shopper');input('[name="email"]','demo@example.com');input('[name="address"]','123 Sample Street, Demo City 123456');d.querySelector('#bag-checkout-form').requestSubmit();check('Demo checkout completes',!!d.querySelector('.order-success'));check('Demo order clears bag',d.querySelector('#bag-item-count').textContent==='(0)');d.querySelector('#checkout-dialog').close();check('Empty bag disables checkout',d.querySelector('#bag-checkout').disabled);
+await load('index.html?q=AirPods');bind();check('Search from cart supports URL query',d.querySelectorAll('#product-grid .product-card').length===2&&d.querySelector('#search').value==='AirPods');click('#reset-filters');await delay(150);check('Mobile storefront has no horizontal overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth);
+while(!d.querySelector('#load-more').hidden)click('#load-more');
+check('All 100 products remain browsable',d.querySelectorAll('#product-grid .product-card').length===100);
+check('No fake 360 controls or models remain',!d.querySelector('canvas,[data-activate-360],[data-product-viewer],[data-viewer="auto"]'));
+check('Mobile catalog has no horizontal overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth);
+
+}catch(e){results.push({name:'Runtime exception',pass:false,error:e.stack});}
+finally{for(const [key,value]of[['hemkart-cart',oldCart],['hemkart-saved',oldSaved]]){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}if(oldShop===null)sessionStorage.removeItem('hemkart-shop-state');else sessionStorage.setItem('hemkart-shop-state',oldShop);}
+document.querySelector('#report').textContent=JSON.stringify({passed:results.filter(r=>r.pass).length,total:results.length,results},null,2);
+})();
+</script></body></html>

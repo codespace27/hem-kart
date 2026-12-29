@@ -1,0 +1,22 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# Local tools and dependencies
+node_modules/
+.preview-profile/
+.codex/
+.agents/
+
+# Generated previews, browser logs, and upload packages
+*-preview.png
+*.log
+*-check-output.html
+hem-kart-github.zip
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini

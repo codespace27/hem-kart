@@ -1,0 +1,218 @@
+﻿{
+  "passed": 53,
+  "total": 53,
+  "results": [
+    {
+      "name": "Exactly 100 unique products",
+      "pass": true
+    },
+    {
+      "name": "Sale is applied to all 100 products",
+      "pass": true
+    },
+    {
+      "name": "12 initial product cards",
+      "pass": true
+    },
+    {
+      "name": "Electronics deal shelf has five products",
+      "pass": true
+    },
+    {
+      "name": "All featured deals show current discounted prices",
+      "pass": true
+    },
+    {
+      "name": "Search is available in the blue header",
+      "pass": true
+    },
+    {
+      "name": "Mobile shortcut searches the product catalog",
+      "pass": true
+    },
+    {
+      "name": "Department shortcut clears previous search",
+      "pass": true
+    },
+    {
+      "name": "Header search works without leaving the page",
+      "pass": true
+    },
+    {
+      "name": "Load more shows 24",
+      "pass": true
+    },
+    {
+      "name": "Category filters correctly",
+      "pass": true
+    },
+    {
+      "name": "Empty search feedback",
+      "pass": true
+    },
+    {
+      "name": "Price filter uses discounted prices",
+      "pass": true
+    },
+    {
+      "name": "Favourites work",
+      "pass": true
+    },
+    {
+      "name": "No illustrative models are rendered",
+      "pass": true
+    },
+    {
+      "name": "Hero shows actual headphones photo",
+      "pass": true
+    },
+    {
+      "name": "All 100 items have original photo assets",
+      "pass": true
+    },
+    {
+      "name": "All 241 original photos are available",
+      "pass": true
+    },
+    {
+      "name": "No incomplete photo set is advertised as 360",
+      "pass": true
+    },
+    {
+      "name": "Headphone detail shows actual photograph",
+      "pass": true
+    },
+    {
+      "name": "Single-photo item does not fake rotation",
+      "pass": true
+    },
+    {
+      "name": "Available original photo views have thumbnails",
+      "pass": true
+    },
+    {
+      "name": "Next view displays the second actual photo",
+      "pass": true
+    },
+    {
+      "name": "Keyboard returns to first original photo",
+      "pass": true
+    },
+    {
+      "name": "Photos are not flipped or artificially rotated",
+      "pass": true
+    },
+    {
+      "name": "Add to bag navigates to its own page",
+      "pass": true
+    },
+    {
+      "name": "Added headphone is present in bag",
+      "pass": true
+    },
+    {
+      "name": "Bag items open original photos",
+      "pass": true
+    },
+    {
+      "name": "Bag photo viewer shows the actual item",
+      "pass": true
+    },
+    {
+      "name": "No sample model appears from bag",
+      "pass": true
+    },
+    {
+      "name": "Recommendations open original photos",
+      "pass": true
+    },
+    {
+      "name": "Shopping illustration loads",
+      "pass": true
+    },
+    {
+      "name": "Continue shopping link is available",
+      "pass": true
+    },
+    {
+      "name": "Cart preserves 25 percent savings",
+      "pass": true
+    },
+    {
+      "name": "Quantity increases and total is correct",
+      "pass": true
+    },
+    {
+      "name": "Quantity decreases",
+      "pass": true
+    },
+    {
+      "name": "Recommendations show four available products",
+      "pass": true
+    },
+    {
+      "name": "Recommendation adds to bag without leaving page",
+      "pass": true
+    },
+    {
+      "name": "Checkout requires delivery fields",
+      "pass": true
+    },
+    {
+      "name": "Checkout total preserves discount",
+      "pass": true
+    },
+    {
+      "name": "Continue shopping returns to catalog",
+      "pass": true
+    },
+    {
+      "name": "Cart badge survives navigation",
+      "pass": true
+    },
+    {
+      "name": "Header bag opens shopping bag page",
+      "pass": true
+    },
+    {
+      "name": "Desktop bag has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Mobile bag has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Demo checkout completes",
+      "pass": true
+    },
+    {
+      "name": "Demo order clears bag",
+      "pass": true
+    },
+    {
+      "name": "Empty bag disables checkout",
+      "pass": true
+    },
+    {
+      "name": "Search from cart supports URL query",
+      "pass": true
+    },
+    {
+      "name": "Mobile storefront has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "All 100 products remain browsable",
+      "pass": true
+    },
+    {
+      "name": "No fake 360 controls or models remain",
+      "pass": true
+    },
+    {
+      "name": "Mobile catalog has no horizontal overflow",
+      "pass": true
+    }
+  ]
+}
