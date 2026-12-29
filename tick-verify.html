@@ -8,7 +8,7 @@
   const originalCart=localStorage.getItem('hemkart-cart'),originalShop=sessionStorage.getItem('hemkart-shop-state');
   try {
     localStorage.removeItem('hemkart-cart');sessionStorage.removeItem('hemkart-shop-state');
-    await load('index.html?toast-check=initial-v1');let d=frame.contentDocument;let w=frame.contentWindow;const initialUrl=w.location.href;
+    await load('index.html?toast-check=initial-v2');let d=frame.contentDocument;let w=frame.contentWindow;const initialUrl=w.location.href;
     const add=d.querySelector('[data-add="101"]');add.click();let toast=d.querySelector('#toast');
     check('Adding displays a tick in the bottom confirmation',toast.classList.contains('visible')&&toast.querySelector('.toast-icon').textContent==='✓'&&toast.querySelector('.toast-message').textContent==='Added to cart');
     check('Product button stays Add to cart',add.textContent.includes('Add to cart')&&!add.classList.contains('is-added'));
@@ -20,7 +20,7 @@
     d.querySelector('[data-detail="101"]').click();d.querySelector('#product-detail [data-add]').click();toast=d.querySelector('#toast');
     check('Confirmation remains visible above product details',d.querySelector('#product-dialog').open&&d.querySelector('#product-dialog').contains(toast)&&toast.classList.contains('visible')&&(!toast.showPopover||toast.matches(':popover-open')));
     check('Detail add leaves the button and page unchanged',d.querySelector('#product-detail [data-add]').textContent.includes('Add to cart')&&w.location.href===initialUrl&&d.querySelector('#cart-count').textContent==='3');
-    d.querySelector('#product-dialog').close();await load('index.html?toast-check=reload-v1');d=frame.contentDocument;w=frame.contentWindow;
+    d.querySelector('#product-dialog').close();await load('index.html?toast-check=reload-v2');d=frame.contentDocument;w=frame.contentWindow;
     check('Reload keeps cart count without a permanent tick',d.querySelector('#cart-count').textContent==='3'&&d.querySelector('[data-add="101"]').textContent.includes('Add to cart')&&!d.querySelector('#toast').classList.contains('visible'));
     check('Mobile layout has no horizontal overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth);
     await navigate(()=>d.querySelector('#cart-toggle').click());d=frame.contentDocument;check('Cart opens only when explicitly selected',frame.contentWindow.location.pathname.endsWith('/bag.html')&&d.querySelector('[data-line="101"] .quantity span').textContent==='3');

@@ -141,7 +141,7 @@
   });
   $('#reset-filters').addEventListener('click', reset); $('#empty-reset').addEventListener('click', reset);
   $('#load-more').addEventListener('click', () => { const n = Math.min(state.limit, filteredProducts().length); state.limit += 12; renderProducts(); const firstNew = $('#product-grid').children[n]?.querySelector('button'); firstNew?.focus({preventScroll:true}); });
-  $('#cart-toggle').addEventListener('click', () => { try { sessionStorage.setItem('hemkart-shop-state',JSON.stringify(state)); } catch {} window.location.assign('bag.html'); });
+  $('#cart-toggle').addEventListener('click', () => { try { sessionStorage.setItem('hemkart-shop-state',JSON.stringify(state)); } catch {} window.location.assign('bag.html?v=bottom-toast-2'); });
   $('#saved-toggle').addEventListener('click', () => { state.favourites = !state.favourites; state.limit = 12; renderProducts(); $('#shop').scrollIntoView({behavior:'smooth'}); });
   $('#search-toggle').addEventListener('click', () => { $('#shop').scrollIntoView({behavior:'smooth'}); $('#search').focus({preventScroll:true}); });
   $('#newsletter-form').addEventListener('submit', e => { e.preventDefault(); save('hemkart-newsletter', $('#newsletter-email').value); $('#newsletter-note').textContent = 'Saved on this device. Email delivery isn’t connected yet.'; $('#newsletter-email').value = ''; toast('Your interest is saved. Thank you!'); });

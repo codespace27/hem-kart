@@ -31,7 +31,7 @@
   document.addEventListener('click',e=>{
     const q=e.target.closest('[data-qty]');if(q){const id=q.dataset.qty;const next=cart[id]+Number(q.dataset.delta);if(next<=0)delete cart[id];else cart[id]=Math.min(99,next);persist();}
     const r=e.target.closest('[data-remove]');if(r){delete cart[r.dataset.remove];persist();toast('Find removed from your bag.');}
-    const a=e.target.closest('[data-add]');if(a){const id=Number(a.dataset.add);if((cart[id]||0)>=99){toast('You can add up to 99 of each find.');return;}cart[id]=(cart[id]||0)+1;addedId=id;history.replaceState(null,'',`bag.html?added=${id}`);persist();toast('Added to cart', { success: true });}
+    const a=e.target.closest('[data-add]');if(a){const id=Number(a.dataset.add);if((cart[id]||0)>=99){toast('You can add up to 99 of each find.');return;}cart[id]=(cart[id]||0)+1;addedId=id;history.replaceState(null,'',`bag.html?v=bottom-toast-2&added=${id}`);persist();toast('Added to cart', { success: true });}
     if(e.target.closest('#bag-checkout'))checkout();
     if(e.target.closest('[data-close]'))$('#checkout-dialog').close();
   });

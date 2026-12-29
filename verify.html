@@ -46,7 +46,7 @@ check('Bag items open original photos',!!d.querySelector('.bag-photo [data-open-
 click('.bag-photo [data-open-product]');check('Bag photo viewer shows the actual item',d.querySelector('#universal-product-dialog .real-product-image').getAttribute('src')===p.photos[0]);check('No sample model appears from bag',!d.querySelector('#universal-product-dialog canvas'));click('[data-universal-close]');
 check('Recommendations open original photos',d.querySelectorAll('#recommendations [data-open-product]').length===4);
 check('Shopping illustration loads',d.querySelector('.bag-art img').complete&&d.querySelector('.bag-art img').naturalWidth>0);
-check('Continue shopping link is available',!!d.querySelector('a[href="index.html#shop"]'));
+check('Continue shopping link is available',!!d.querySelector('.back-shop'));
 check('Cart preserves 25 percent savings',d.querySelector('.discount-row').textContent.includes(money(p.originalPrice-unit)));
 click('[data-delta="1"]');check('Quantity increases and total is correct',d.querySelector('#bag-item-count').textContent==='(2)'&&d.querySelector('#bag-totals .total strong:last-child').textContent===money(unit*2));
 click('[data-delta="-1"]');check('Quantity decreases',d.querySelector('#bag-item-count').textContent==='(1)');
