@@ -27,3 +27,7 @@ Mobile menu dismissal
 Filters close on mobile page or nested scrolling, outside taps or clicks, keyboard focus leaving the panel, and Escape. Using controls inside the panel keeps it open, and selected filters survive dismissal. Native sort focus is also cleared on mobile scrolling. Desktop filters remain available during scrolling.
 
 Run menu-verify.html in a real-time browser for the menu and in-place cart regression checks. Use its Download test report button to export the browser-generated results. menu-verification-results.json contains the real-time browser run; menu-headless-verification-results.json retains the earlier headless run separately, including its two scroll-timing failures. The broader shopping suite is in verify.html.
+
+Added-item confirmation
+
+Products in the cart display a green tick and Added label on the catalog and product-detail buttons. Buttons stay enabled to add another item. The tick survives filtering and page reloads and clears after the item is removed from the cart. tick-verify.html covers this behavior; its generated results are in tick-verification-results.json.

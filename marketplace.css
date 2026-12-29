@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){.shortcut-picture img,.deal-card img{transition:none}}
 
 @media(max-width:520px){.promo-copy h1{font-size:25px;line-height:1.12}.promo-copy h1>span{white-space:nowrap}.promo-copy{padding-top:23px}.promo-discount{margin:12px 0 14px}.deal-products{scrollbar-width:none}.deal-products::-webkit-scrollbar{display:none}}
+
+.add-button.is-added{background:#edf7ed;border-color:#b9dbb8;color:#28652c;font-weight:600}.add-button.is-added:hover{background:#ddefdc;border-color:#8cbd8a;color:#205725}.primary-button.is-added{background:#307c36;color:#fff}.primary-button.is-added:hover{background:#26642c}.add-button.is-added span,.primary-button.is-added span{font-weight:700}

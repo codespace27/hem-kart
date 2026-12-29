@@ -1,0 +1,50 @@
+﻿{
+  "passed": 11,
+  "total": 11,
+  "results": [
+    {
+      "name": "Empty-cart item starts with Add to cart",
+      "pass": true
+    },
+    {
+      "name": "Adding displays the tick and Added label",
+      "pass": true
+    },
+    {
+      "name": "Tick confirmation does not navigate",
+      "pass": true
+    },
+    {
+      "name": "Tick button remains enabled for another item",
+      "pass": true
+    },
+    {
+      "name": "Detail view reflects the cart tick",
+      "pass": true
+    },
+    {
+      "name": "Adding from details increments count and keeps dialog open",
+      "pass": true
+    },
+    {
+      "name": "Tick survives filtering the product list",
+      "pass": true
+    },
+    {
+      "name": "Tick and count survive a page reload",
+      "pass": true
+    },
+    {
+      "name": "Mobile tick layout has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Explicit cart navigation preserves item quantity",
+      "pass": true
+    },
+    {
+      "name": "Removing the item resets its button and cart count",
+      "pass": true
+    }
+  ]
+}

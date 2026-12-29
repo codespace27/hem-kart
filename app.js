@@ -29,8 +29,17 @@
   function originalSubtotal() { return Object.entries(cart).reduce((n, [id, q]) => n + byId.get(Number(id)).originalPrice * q, 0); }
   function savings() { return originalSubtotal() - subtotal(); }
   function shipping() { return subtotal() >= 2999 || !count() ? 0 : 99; }
-  function persistCart() { save('hemkart-cart', cart); renderCart(); }
-  function add(id) { if (!byId.has(id)) return; if ((cart[id] || 0) >= 99) { toast('You can add up to 99 of each find.'); return; } cart[id] = (cart[id] || 0) + 1; persistCart(); toast('Added to your cart.'); }
+  function updateAddButtons() {
+    document.querySelectorAll('[data-add]').forEach(button => {
+      const id = Number(button.dataset.add);
+      const added = (cart[id] || 0) > 0;
+      button.classList.toggle('is-added', added);
+      button.innerHTML = added ? '<span aria-hidden="true">✓</span> Added' : 'Add to cart <span aria-hidden="true">+</span>';
+      button.setAttribute('aria-label', added ? `${byId.get(id).name} is in your cart. Add another` : `Add ${byId.get(id).name} to cart`);
+    });
+  }
+  function persistCart() { save('hemkart-cart', cart); renderCart(); updateAddButtons(); }
+  function add(id) { if (!byId.has(id)) return; if ((cart[id] || 0) >= 99) { toast('You can add up to 99 of each find.'); return; } cart[id] = (cart[id] || 0) + 1; persistCart(); toast('✓ Added to your cart.'); }
   function toggleSaved(id) {
     if (!byId.has(id)) return;
     if (saved.has(id)) saved.delete(id); else saved.add(id);
@@ -64,12 +73,14 @@
     $('#price-filter').value = state.max;
     $('#sort').value = state.sort;
     updateSaved();
+    updateAddButtons();
     document.dispatchEvent(new CustomEvent('hemkart:products'));
   }
   function reset() { Object.assign(state, { category: 'All finds', search: '', sort: 'featured', max: 'all', favourites: false, limit: 12 }); $('#search').value = ''; renderCategories(); renderProducts(); }
   function showDetail(id) {
     const p = byId.get(id); if (!p) return;
     $('#product-detail').innerHTML = `<div class="detail-layout"><div class="real-product-viewer" data-real-product="${p.id}"></div><div class="detail-copy"><span class="eyebrow">${escape(p.category)}</span><h2>${escape(p.name)}</h2><span class="product-price">${priceMarkup(p)}</span><p>${escape(p.description)}</p><button class="primary-button" data-add="${p.id}">Add to cart <span>+</span></button><button class="text-button" data-detail-save="${p.id}" aria-pressed="${saved.has(p.id)}">${saved.has(p.id) ? 'Remove from favourites' : 'Save for later ♡'}</button><p class="detail-note">A curated demo product. Prices and availability are illustrative.</p></div></div>`;
+    updateAddButtons();
     openDialog('product-dialog');
     document.dispatchEvent(new CustomEvent('hemkart:detail'));
   }
@@ -147,7 +158,7 @@
   document.addEventListener('submit', e => { if (e.target.id !== 'checkout-form') return; e.preventDefault(); if (!count()) return; const amount = subtotal() + shipping(); const totalCount = count(); cart = {}; persistCart(); const orderId = `HK-${Date.now().toString(36).toUpperCase()}`; $('#checkout-content').innerHTML = `<div class="order-success"><span class="success-icon">✓</span><span class="eyebrow" style="justify-content:center">A LITTLE PRACTICE, A LOT OF JOY</span><h2>Demo order complete.</h2><p>${totalCount} finds · ${money(amount)}<br>Reference: ${orderId}</p><p>This was a preview. No payment was taken and no products will be shipped. Your bag has been cleared.</p><button class="primary-button" data-close="checkout-dialog">Keep exploring ↗</button></div>`; });
   $('#year').textContent = new Date().getFullYear();
   try { const previous = JSON.parse(sessionStorage.getItem('hemkart-shop-state')); if (previous) { if (categories.includes(previous.category)) state.category = previous.category; if (typeof previous.search === 'string') state.search = previous.search; if (['featured','price-low','price-high','name','new'].includes(previous.sort)) state.sort=previous.sort; if (['all','2000','5000','10000'].includes(previous.max)) state.max=previous.max; state.favourites=previous.favourites===true; if(Number.isInteger(previous.limit))state.limit=Math.max(12,Math.min(108,previous.limit)); $('#search').value=state.search; sessionStorage.removeItem('hemkart-shop-state'); } } catch {}
-  window.addEventListener('pageshow',e=>{if(e.persisted){cart=window.HemKartStore.readCart();renderCart();}});
+  window.addEventListener('pageshow',e=>{if(e.persisted){cart=window.HemKartStore.readCart();renderCart();updateAddButtons();}});
   const searchQuery=new URLSearchParams(location.search).get('q');if(searchQuery){state.search=searchQuery.trim().toLowerCase();state.category='All finds';state.favourites=false;state.max='all';$('#search').value=searchQuery;requestAnimationFrame(()=>$('#shop').scrollIntoView());}
   $('#featured-deals').innerHTML=[101,100,103,106,78].map(id=>byId.get(id)).filter(Boolean).map(p=>`<button class="deal-card" data-detail="${p.id}" aria-label="View ${escape(p.name)}"><img src="${p.image}" alt="${escape(p.name)}" loading="lazy"><strong>${escape(p.name)}</strong><b>${money(p.price)}</b><small>Flat 25% off</small></button>`).join('');
   renderCategories(); renderProducts(); renderCart();
