@@ -1,24 +1,30 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hem kart added-item tick checks</title></head><body><pre id="report">Running checks…</pre><button id="download-report" hidden>Download test report</button><iframe id="site" title="Mobile storefront" style="width:390px;height:800px;border:0"></iframe><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hem kart bottom confirmation checks</title></head><body><pre id="report">Running checks…</pre><button id="download-report" hidden>Download test report</button><iframe id="site" title="Mobile storefront" style="width:390px;height:800px;border:0"></iframe><script>
 (async()=>{
   const frame=document.querySelector('#site'),results=[];
   const check=(name,pass)=>results.push({name,pass:!!pass});
   const load=url=>new Promise(resolve=>{frame.onload=resolve;frame.src=url;});
   const navigate=action=>new Promise(resolve=>{frame.onload=resolve;action();});
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const originalCart=localStorage.getItem('hemkart-cart'),originalShop=sessionStorage.getItem('hemkart-shop-state');
   try {
     localStorage.removeItem('hemkart-cart');sessionStorage.removeItem('hemkart-shop-state');
-    await load('index.html?tick-check=initial-v2');let d=frame.contentDocument;const initialUrl=frame.contentWindow.location.href;
-    let add=d.querySelector('[data-add="101"]');check('Empty-cart item starts with Add to cart',!add.classList.contains('is-added')&&add.textContent.includes('Add to cart'));
-    add.click();check('Adding displays the tick and Added label',add.classList.contains('is-added')&&add.textContent.includes('✓')&&add.textContent.includes('Added'));
-    check('Tick confirmation does not navigate',frame.contentWindow.location.href===initialUrl&&d.querySelector('#cart-count').textContent==='1');
-    add.click();check('Tick button remains enabled for another item',!add.disabled&&d.querySelector('#cart-count').textContent==='2');
-    d.querySelector('[data-detail="101"]').click();let detailAdd=d.querySelector('#product-detail [data-add]');check('Detail view reflects the cart tick',detailAdd.classList.contains('is-added')&&detailAdd.textContent.includes('✓'));
-    detailAdd.click();check('Adding from details increments count and keeps dialog open',d.querySelector('#cart-count').textContent==='3'&&d.querySelector('#product-dialog').open);d.querySelector('#product-dialog').close();
-    const search=d.querySelector('#search');search.value='AirPods Max';search.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));check('Tick survives filtering the product list',d.querySelector('[data-add="101"]').classList.contains('is-added'));
-    await load('index.html?tick-check=reload-v2');d=frame.contentDocument;check('Tick and count survive a page reload',d.querySelector('[data-add="101"]').classList.contains('is-added')&&d.querySelector('#cart-count').textContent==='3');
-    check('Mobile tick layout has no horizontal overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth);
-    await navigate(()=>d.querySelector('#cart-toggle').click());d=frame.contentDocument;check('Explicit cart navigation preserves item quantity',d.querySelector('[data-line="101"] .quantity span').textContent==='3');
-    d.querySelector('[data-remove="101"]').click();await navigate(()=>d.querySelector('.back-shop').click());d=frame.contentDocument;add=d.querySelector('[data-add="101"]');check('Removing the item resets its button and cart count',!add.classList.contains('is-added')&&add.textContent.includes('Add to cart')&&d.querySelector('#cart-count').textContent==='0');
+    await load('index.html?toast-check=initial-v1');let d=frame.contentDocument;let w=frame.contentWindow;const initialUrl=w.location.href;
+    const add=d.querySelector('[data-add="101"]');add.click();let toast=d.querySelector('#toast');
+    check('Adding displays a tick in the bottom confirmation',toast.classList.contains('visible')&&toast.querySelector('.toast-icon').textContent==='✓'&&toast.querySelector('.toast-message').textContent==='Added to cart');
+    check('Product button stays Add to cart',add.textContent.includes('Add to cart')&&!add.classList.contains('is-added'));
+    check('Adding updates count without navigation',w.location.href===initialUrl&&d.querySelector('#cart-count').textContent==='1');
+    const style=w.getComputedStyle(toast);check('Confirmation is fixed at the bottom of the mobile viewport',style.position==='fixed'&&parseFloat(style.bottom)>=16&&parseFloat(style.bottom)<40);
+    check('Confirmation is announced accessibly',toast.getAttribute('role')==='status'&&toast.getAttribute('aria-live')==='polite');
+    add.click();check('Repeated adds use one confirmation and increment count',d.querySelectorAll('#toast').length===1&&d.querySelector('#cart-count').textContent==='2'&&toast.classList.contains('visible'));
+    await wait(3300);check('Confirmation disappears automatically',!toast.classList.contains('visible')&&(!toast.showPopover||!toast.matches(':popover-open')));
+    d.querySelector('[data-detail="101"]').click();d.querySelector('#product-detail [data-add]').click();toast=d.querySelector('#toast');
+    check('Confirmation remains visible above product details',d.querySelector('#product-dialog').open&&d.querySelector('#product-dialog').contains(toast)&&toast.classList.contains('visible')&&(!toast.showPopover||toast.matches(':popover-open')));
+    check('Detail add leaves the button and page unchanged',d.querySelector('#product-detail [data-add]').textContent.includes('Add to cart')&&w.location.href===initialUrl&&d.querySelector('#cart-count').textContent==='3');
+    d.querySelector('#product-dialog').close();await load('index.html?toast-check=reload-v1');d=frame.contentDocument;w=frame.contentWindow;
+    check('Reload keeps cart count without a permanent tick',d.querySelector('#cart-count').textContent==='3'&&d.querySelector('[data-add="101"]').textContent.includes('Add to cart')&&!d.querySelector('#toast').classList.contains('visible'));
+    check('Mobile layout has no horizontal overflow',d.documentElement.scrollWidth<=d.documentElement.clientWidth);
+    await navigate(()=>d.querySelector('#cart-toggle').click());d=frame.contentDocument;check('Cart opens only when explicitly selected',frame.contentWindow.location.pathname.endsWith('/bag.html')&&d.querySelector('[data-line="101"] .quantity span').textContent==='3');
+    d.querySelector('#recommendations [data-add]').click();toast=d.querySelector('#toast');check('Cart recommendations use the same bottom tick confirmation',toast.classList.contains('visible')&&toast.querySelector('.toast-icon').textContent==='✓'&&toast.querySelector('.toast-message').textContent==='Added to cart');
   } catch(error) { results.push({name:'Runtime exception',pass:false,error:error.stack}); }
   finally {if(originalCart===null)localStorage.removeItem('hemkart-cart');else localStorage.setItem('hemkart-cart',originalCart);if(originalShop===null)sessionStorage.removeItem('hemkart-shop-state');else sessionStorage.setItem('hemkart-shop-state',originalShop);}
   const report=JSON.stringify({passed:results.filter(r=>r.pass).length,total:results.length,results},null,2);document.querySelector('#report').textContent=report;

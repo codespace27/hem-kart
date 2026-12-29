@@ -30,4 +30,4 @@ Run menu-verify.html in a real-time browser for the menu and in-place cart regre
 
 Added-item confirmation
 
-Products in the cart display a green tick and Added label on the catalog and product-detail buttons. Buttons stay enabled to add another item. The tick survives filtering and page reloads and clears after the item is removed from the cart. tick-verify.html covers this behavior; its generated results are in tick-verification-results.json.
+Adding a product shows a bottom-screen message with a green tick and Added to cart. The message slides up, dismisses automatically, and stays visible above product dialogs. Product buttons remain Add to cart, and the cart count updates without navigation. The same feedback is used for cart recommendations. cart-feedback.js provides the shared notification. tick-verify.html covers this behavior; its generated results are in tick-verification-results.json.

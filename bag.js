@@ -7,8 +7,7 @@
   let addedId = Number(new URLSearchParams(location.search).get('added'));
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const prices = (p,q=1) => `<span class="sale-price">${money(p.price*q)}</span><del class="original-price">${money(p.originalPrice*q)}</del>`;
-  let timer;
-  function toast(s) { $('#toast').textContent=s;$('#toast').classList.add('visible');clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('visible'),2500); }
+  function toast(message, options) { window.HemKartFeedback.show(message, options); }
   function persist() { store.saveCart(cart); render(); }
   function render() {
     const t = store.totals(cart);
@@ -32,7 +31,7 @@
   document.addEventListener('click',e=>{
     const q=e.target.closest('[data-qty]');if(q){const id=q.dataset.qty;const next=cart[id]+Number(q.dataset.delta);if(next<=0)delete cart[id];else cart[id]=Math.min(99,next);persist();}
     const r=e.target.closest('[data-remove]');if(r){delete cart[r.dataset.remove];persist();toast('Find removed from your bag.');}
-    const a=e.target.closest('[data-add]');if(a){const id=Number(a.dataset.add);if((cart[id]||0)>=99){toast('You can add up to 99 of each find.');return;}cart[id]=(cart[id]||0)+1;addedId=id;history.replaceState(null,'',`bag.html?added=${id}`);persist();toast('Another good find, added to your bag.');}
+    const a=e.target.closest('[data-add]');if(a){const id=Number(a.dataset.add);if((cart[id]||0)>=99){toast('You can add up to 99 of each find.');return;}cart[id]=(cart[id]||0)+1;addedId=id;history.replaceState(null,'',`bag.html?added=${id}`);persist();toast('Added to cart', { success: true });}
     if(e.target.closest('#bag-checkout'))checkout();
     if(e.target.closest('[data-close]'))$('#checkout-dialog').close();
   });
